@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App content review</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#FBF6EA,#0D1814);--card:light-dark(#FFFFFF,#14231E);--ink:light-dark(#18261F,#E8F1EC);
+--mut:light-dark(#5B6A62,#9DB0A6);--line:light-dark(#E5DDC8,#26392F);--soft:light-dark(#F3ECDA,#1B2C25);
+--g:#0F5E47;--band:light-dark(#0F5E47,#0A3328);
+--ok:light-dark(#1C7F52,#4CC38D);--okbg:light-dark(#E2F3E9,#163A2B);
+--fix:light-dark(#A06E0C,#E3B456);--fixbg:light-dark(#FBEFD5,#3A2F17);
+--red:light-dark(#B4452D,#F08A70);--redbg:light-dark(#FBE5DE,#3D2019);
+--star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.09' stroke-width='1.3'%3E%3Crect x='17' y='17' width='30' height='30'/%3E%3Crect x='17' y='17' width='30' height='30' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E")}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:80px}
+h1,h2,h3{margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #E3B456;outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.band{background:var(--band) var(--star);color:#fff}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.pri{background:var(--g);border-color:var(--g);color:#fff}
+.btn.ok{border-color:var(--ok);color:var(--ok)}
+.btn.ok.on{background:var(--ok);color:#fff}
+.btn.light{background:#fff;color:var(--g);border-color:#fff}
+/* lock */
+#lock{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+#lock form{width:min(100%,400px);background:var(--card);color:var(--ink);border-radius:20px;padding:32px 28px;box-shadow:0 24px 60px #0005}
+#lock svg{display:block;margin-bottom:18px}
+#lock h1{font-size:32px;margin-bottom:6px}
+#lock p{margin:0 0 20px;color:var(--mut)}
+#lock label{display:block;font-weight:600;margin-bottom:6px}
+#lock input{width:100%;min-height:48px;font-size:18px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-bottom:14px}
+#lock .btn{width:100%;font-size:16px}
+#lock .opt{font-weight:400;color:var(--mut)}
+#pwerr{color:var(--red)!important;margin:12px 0 0!important}
+/* overview */
+.top{padding-block:clamp(28px,5vw,56px)}
+.top h1{font-size:clamp(34px,5vw,50px);letter-spacing:-.01em}
+.lead{max-width:62ch;margin:12px 0 26px;font-size:17px;opacity:.92}
+.big{font-size:clamp(40px,7vw,64px);font-weight:700;line-height:1}
+.big span{font-size:18px;font-weight:500;opacity:.85}
+.top .bar{height:12px;margin:16px 0 10px;background:#ffffff2e;max-width:720px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;opacity:.9}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:22px}
+.dbs{font-size:14px;opacity:.9;flex:1 1 280px}
+.groups{padding-block:28px 56px}
+.groups h2{font-size:22px;margin:26px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.sec{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;color:inherit;text-decoration:none}
+.sec:hover{border-color:var(--g)}
+.sec h3{font-size:19px}
+.sec p{margin:0;color:var(--mut);font-size:14px;flex:1}
+.nums{font-size:14px;color:var(--mut)}
+.nums b{color:var(--ink);font-size:16px}
+.tfix{color:var(--fix);font-weight:600}
+.bar{display:flex;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%}
+.b-ok{background:var(--ok)}.b-fix{background:var(--fix)}.b-note{background:var(--red)}
+.top .b-ok{background:#7FE0AE}.top .b-fix{background:#F2C76B}.top .b-note{background:#F59C84}
+.out{color:var(--mut);font-size:14px;max-width:80ch;margin-top:30px}
+#load{padding:20px 0;color:var(--mut)}
+/* section */
+.sbar{position:sticky;top:0;z-index:5}
+.sbin{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;min-height:60px;padding-block:8px}
+.back{color:#fff;font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.sbin h1{font-size:clamp(20px,3vw,26px);flex:1}
+#scount{font-size:14px;opacity:.9}
+.ctl{padding:16px 0 6px;display:grid;gap:12px}
+.seg,.langs{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.langs button{min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;cursor:pointer}
+.seg button span{color:var(--mut);font-weight:500;margin-inline-start:4px}
+.seg button[aria-pressed=true],.langs button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.seg button[aria-pressed=true] span{color:#ffffffc0}
+.row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row2 select,.row2 input{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px}
+.row2 input{flex:1 1 220px}
+.row2 select{max-width:100%}
+.dbline{font-size:14px;color:var(--mut)}
+#list{display:grid;gap:14px;padding:8px 0 10px;max-width:1000px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.card header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:10px}
+.card h3{font-size:17px}
+.meta{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.chip{margin-inline-start:auto;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px}
+.c-ok{background:var(--okbg);color:var(--ok)}.c-fix{background:var(--fixbg);color:var(--fix)}
+.c-note,.c-changed{background:var(--redbg);color:var(--red)}
+.fld{border-top:1px solid var(--line);padding:10px 0 4px}
+.fl{font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px}
+.fl span{font-weight:400}
+.ln{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:10px;align-items:start;padding:3px 0}
+.tag{font-size:12px;font-weight:700;color:var(--mut);background:var(--soft);border-radius:6px;text-align:center;padding:3px 0;margin-top:3px}
+.ln p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ln>p:only-child,.ln>div:only-child,.ln>textarea:only-child{grid-column:1/-1}
+[dir=rtl],:lang(ar),:lang(ckb),:lang(kmr){font-family:'Noto Naskh Arabic',Inter,serif}
+p[dir=rtl],textarea[dir=rtl]{font-size:18px;line-height:1.85}
+.ro p{color:var(--mut)}
+.new{background:var(--fixbg);border-radius:6px;padding:2px 6px}
+.was{font-size:14px;color:var(--mut);text-decoration:line-through;margin-top:2px!important;padding:0 6px}
+textarea{width:100%;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);resize:vertical}
+.noted{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:var(--redbg);font-size:15px}
+.noteed{display:block;border-top:1px solid var(--line);padding-top:10px;margin-top:6px;font-size:13px;font-weight:600;color:var(--mut)}
+.noteed textarea{margin-top:4px;font-weight:400}
+.warn{margin:0 0 8px;font-size:14px;color:var(--red)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.empty{color:var(--mut);padding:30px 0}
+#pager{display:flex;align-items:center;gap:12px;padding:10px 0 60px}
+#pager button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+#pager button:disabled{opacity:.4;cursor:default}
+.dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:20}
+.dlg .box{width:min(100%,640px);background:var(--card);border-radius:18px;padding:22px;max-height:92vh;overflow:auto}
+.dlg h2{font-size:22px;margin-bottom:8px}
+.dlg p,.dlg ol{margin:0 0 12px;color:var(--mut)}
+.dlg label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.dlg input{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);margin-bottom:12px}
+.dlg textarea{font:13px/1.5 ui-monospace,Menlo,monospace}
+#cpmsg{margin:10px 0 0;color:var(--ok);font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<section id="lock" class="band" hidden>
+  <form id="lockf" autocomplete="off">
+    <svg width="54" height="54" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#0F5E47" stroke-width="3"><rect x="17" y="17" width="30" height="30" rx="2"/><rect x="17" y="17" width="30" height="30" rx="2" transform="rotate(45 32 32)"/><circle cx="32" cy="32" r="6" fill="#E3B456" stroke="none"/></g></svg>
+    <h1>Content review</h1>
+    <p>The app's texts in English, Arabic, Sorani and Badini, for checking.</p>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" enterkeyhint="go">
+    <label for="nm">Your name <span class="opt">(optional)</span></label>
+    <input id="nm" type="text" autocomplete="name" maxlength="60" enterkeyhint="go">
+    <button class="btn pri" type="submit">Open</button>
+    <p id="pwerr" hidden>That password is not right. Try again.</p>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <main id="main"></main>
+</div>
+
+<div id="dlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgh">
+  <div class="box">
+    <h2 id="dlgh">All changes</h2>
+    <p>Everything is already saved, so nobody needs to send anything. This text is only for when you want to paste the changes somewhere.</p>
+    <textarea id="out" rows="10" readonly aria-label="Your changes as text"></textarea>
+    <div class="acts"><button id="docopy" class="btn pri" type="button">Copy</button><button id="dlgx" class="btn" type="button">Close</button></div>
+    <p id="cpmsg" role="status"></p>
+  </div>
+</div>
+
+<script>
+{
+const LANGS=[{k:'en',n:'English',s:'EN',d:'ltr'},{k:'ar',n:'Arabic',s:'AR',d:'rtl'},{k:'ckb',n:'Sorani',s:'SO',d:'rtl'},{k:'kmr',n:'Badini',s:'BA',d:'rtl'}];
+const LN={en:'English',ar:'Arabic',ckb:'Sorani',kmr:'Badini'};
+const GROUPS=[['content','Content'],['games','Game questions'],['app','App screens']];
+const FILTERS=[['all','All'],['todo','To check'],['ok','Correct'],['fix','Edited'],['note','Notes']];
+const PASS=2222519909882775, PER=20;
+/* Checks and edits are saved in the app's Firebase project (islamapp270), in a collection named after the password, so
+   only people who know it find them. One document per part of a section ("zikr~3"): {items: {itemId: record}}. */
+const FB='https://www.gstatic.com/firebasejs/13.3.0/';
+const CFG={apiKey:'AIzaSyAA-IfyP5Z-0ofOJJhQRjF65JXVbyNeagY',authDomain:'islamapp270.firebaseapp.com',projectId:'islamapp270',appId:'1:1080020218140:web:907105edb158b83b374ad9'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>n.toLocaleString('en-US');
+const kb=n=>Math.round(n/1024)+' KB';
+const safe=s=>String(s).replace(/[^A-Za-z0-9_-]/g,'_');
+const cyrb53=(str,seed=0)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0);};
+const keyOf=v=>'rv_'+cyrb53(v,11).toString(36)+cyrb53(v,13).toString(36);
+const partOf=(sec,id)=>sec+'~'+(cyrb53(id,3)%16).toString(16);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+const S={view:'',pg:0,flt:'all',sub:'',q:'',drafts:{}};
+let langs={en:1,ar:1,ckb:1,kmr:1};
+let IX=null,FS=null,db=null,COL='',state='wait',msg='',slow=false,pending=false,offline=false,everLive=false,booted=false,first=true,qt=0,raf=0;
+let who=store.get('rv1.name')||'';
+const DATA={},SRV={},PARTS={},QW=[],pend=new Map();
+const R=()=>SRV;
+
+/* ---------- start, lock ---------- */
+function start(){
+  const saved=store.get('rv.langs'); if(saved&&LANGS.some(l=>saved[l.k])) langs=saved;
+  let k=null; try{k=sessionStorage.getItem('rv.k')}catch{}
+  if(k) unlock(k); else {$('#lock').hidden=false; $('#nm').value=who; setTimeout(()=>$('#pw').focus(),60);}
+}
+$('#lockf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=$('#pw').value.replace(/\s+/g,'').toUpperCase();
+  if(cyrb53(v,7)!==PASS){$('#pwerr').hidden=false; $('#pw').select(); return;}
+  who=$('#nm').value.trim().slice(0,60); store.set('rv1.name',who);
+  const k=keyOf(v); try{sessionStorage.setItem('rv.k',k)}catch{}
+  $('#pw').value=''; unlock(k);
+});
+function unlock(k){
+  COL=k; $('#lock').hidden=true; $('#app').hidden=false;
+  if(booted) return; booted=true;
+  addEventListener('hashchange',route);
+  loadIndex(); connect();
+}
+
+/* ---------- loading ---------- */
+async function getJSON(url,onBytes){
+  const res=await fetch(url,{cache:'no-cache'}); if(!res.ok) throw new Error(String(res.status));
+  if(!res.body||!res.body.getReader) return res.json();
+  const rd=res.body.getReader(),parts=[]; let n=0;
+  for(;;){const {done,value}=await rd.read(); if(done) break; parts.push(value); n+=value.length; onBytes&&onBytes(n);}
+  const buf=new Uint8Array(n); let o=0; for(const p of parts){buf.set(p,o); o+=p.length;}
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+async function loadIndex(){
+  $('#main').innerHTML='<div class="wrap"><p id="load">Loading the list…</p></div>';
+  try{IX=await getJSON('data/index.json',n=>{const l=$('#load'); if(l) l.textContent='Loading the list… '+kb(n);});}
+  catch{const l=$('#load'); if(l) l.textContent='The list could not load. Reload the page to try again.'; return;}
+  route();
+}
+
+/* ---------- saving ---------- */
+async function connect(){
+  try{
+    const [A,F]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-firestore.js')]);
+    const app=A.initializeApp(CFG);
+    try{db=F.initializeFirestore(app,{ignoreUndefinedProperties:true,localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});}
+    catch{db=F.getFirestore(app);}
+    FS=F;
+  }catch{state='off'; paintLine(); return;}
+  for(const w of QW.splice(0)) send(...w);
+  setTimeout(()=>{ if(!everLive){slow=true; paintLine();} },10000);
+  FS.onSnapshot(FS.collection(db,COL),{includeMetadataChanges:true},snap=>{
+    for(const ch of snap.docChanges()){
+      const pid=ch.doc.id,sec=pid.split('~')[0],old=PARTS[pid]||{},nw=ch.type==='removed'?{}:(ch.doc.data().items||{}),ids=[];
+      PARTS[pid]=nw;
+      const T=SRV[sec]=SRV[sec]||{};
+      for(const id of new Set([...Object.keys(old),...Object.keys(nw)])){
+        if(JSON.stringify(old[id])===JSON.stringify(nw[id])) continue;
+        if(nw[id]) T[id]=nw[id]; else delete T[id];
+        ids.push(id);
+      }
+      if(ids.length) changed(sec,ids);
+    }
+    state='live'; pending=snap.metadata.hasPendingWrites; offline=snap.metadata.fromCache;
+    if(!offline){everLive=true; slow=false;}
+    paintLine();
+  },e=>{state='off'; msg='Could not read the saved checks ('+(e&&e.code||'error')+'). Reload the page.'; paintLine();});
+}
+function write(secId,id,data){
+  if(data&&who) data.by=who;
+  const T=SRV[secId]=SRV[secId]||{};
+  if(data) T[id]=data; else delete T[id];
+  changed(secId,[id]);
+  if(FS) send(secId,id,data);
+  else if(state==='off'){msg='Not connected, so this change was not saved. Reload the page.'; paintLine();}
+  else QW.push([secId,id,data]);
+}
+function send(secId,id,data){
+  pending=true; paintLine();
+  FS.setDoc(FS.doc(db,COL,partOf(secId,id)),{items:{[id]:data||FS.deleteField()}},{mergeFields:[new FS.FieldPath('items',id)]})
+    .catch(e=>{msg='A change could not be saved ('+(e&&e.code||'error')+'). Reload the page and try again.'; paintLine();});
+}
+function modeText(){
+  if(msg) return msg;
+  if(state==='off') return 'Could not connect, so changes can’t be saved. Check the internet, then reload the page.';
+  if(!everLive) return slow?'Connecting is slow. You can carry on: your changes are kept on this device and saved when it connects.':'Connecting…';
+  if(offline) return 'No internet. Your changes are kept on this device and saved when the internet is back.';
+  if(pending) return 'Saving…';
+  return 'Saved. Everyone with the password sees the same checks.';
+}
+function paintLine(){const t=modeText(); document.querySelectorAll('.dbs,#dbline').forEach(el=>{el.textContent=t;});}
+
+/* ---------- status ---------- */
+function stOf(secId,it){
+  const r=(R()[secId]||{})[it.id];
+  if(!r) return ['todo',null];
+  if(r.h!==it.h) return ['changed',r];
+  return [['ok','fix','note'].includes(r.s)?r.s:'todo',r];
+}
+const eff=(secId,it)=>{const s=stOf(secId,it)[0]; return s==='changed'?'todo':s;};
+function counts(sec){
+  let ok=0,fix=0,note=0; const T=R()[sec.id]||{};
+  for(const id in T){const r=T[id]; if(sec.h[id]!==r.h) continue; if(r.s==='ok') ok++; else if(r.s==='fix') fix++; else if(r.s==='note') note++;}
+  return {ok,fix,note,n:sec.n};
+}
+function bar(c,label){
+  const p=x=>(100*x/Math.max(1,c.n)).toFixed(2)+'%';
+  return `<div class="bar" role="img" aria-label="${esc(label)}"><i class="b-ok" style="width:${p(c.ok)}"></i><i class="b-fix" style="width:${p(c.fix)}"></i><i class="b-note" style="width:${p(c.note)}"></i></div>`;
+}
+
+/* ---------- views ---------- */
+const cur=()=>IX&&IX.sections.find(s=>s.id===S.view);
+function route(){
+  if(!IX) return;
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(first){ first=false; if(!h&&S.view&&IX.sections.some(s=>s.id===S.view)){ location.hash=S.view; return; } }
+  const v=IX.sections.some(s=>s.id===h)?h:'';
+  if(v!==S.view){S.view=v; S.pg=0; S.flt='all'; S.sub=''; S.q='';}
+  if(v) renderSection(); else renderOverview();
+  scrollTo(0,0);
+}
+function renderOverview(){
+  const t={ok:0,fix:0,note:0,n:0};
+  for(const s of IX.sections){const c=counts(s); t.ok+=c.ok; t.fix+=c.fix; t.note+=c.note; t.n+=c.n;}
+  const done=t.ok+t.fix+t.note;
+  $('#main').innerHTML=`
+  <section class="band top"><div class="wrap">
+    <h1>Content review</h1>
+    <p class="lead">Every text Claude wrote or translated for the app, in English, Arabic, Sorani and Badini. Open a section, press <b>Correct</b> when a text is right, or <b>Edit</b> to fix it.</p>
+    <div class="big">${num(done)} <span>of ${num(t.n)} texts checked</span></div>
+    ${bar(t,`${done} of ${t.n} checked`)}
+    <div class="legend"><span><i class="b-ok"></i>${num(t.ok)} correct</span><span><i class="b-fix"></i>${num(t.fix)} edited</span><span><i class="b-note"></i>${num(t.note)} with a note</span></div>
+    <div class="row"><button id="copy" class="btn light" type="button">Copy all changes</button><span class="dbs">${esc(modeText())}</span></div>
+  </div></section>
+  <section class="wrap groups">
+    ${GROUPS.map(([g,name])=>`<h2>${name}</h2><div class="grid">${IX.sections.filter(s=>s.group===g).map(secCard).join('')}</div>`).join('')}
+    <p class="out">Not in this list, because they come from their sources and stay as they are: the Quran text, the tafsir, tajweed colours, adhan voices, recitations and prayer times, and the game questions the app makes from the Quran text.</p>
+  </section>`;
+}
+function secCard(s){
+  const c=counts(s),done=c.ok+c.fix+c.note;
+  return `<a class="sec" href="#${esc(s.id)}"><h3>${esc(s.name)}</h3><p>${esc(s.note)}</p>${bar(c,`${done} of ${s.n} checked`)}<div class="nums"><b>${num(done)}</b> of ${num(s.n)} checked${c.fix?` · <span class="tfix">${num(c.fix)} edited</span>`:''}${c.note?` · ${num(c.note)} notes`:''}</div></a>`;
+}
+async function renderSection(){
+  const sec=cur();
+  $('#main').innerHTML=`<header class="band sbar"><div class="wrap sbin"><a class="back" href="#">← All sections</a><h1>${esc(sec.name)}</h1><span id="scount"></span></div></header>
+  <div class="wrap"><div id="ctl"></div><div id="list"><p class="empty" id="sload">Loading…</p></div><nav id="pager" aria-label="Pages"></nav></div>`;
+  if(!DATA[sec.id]){
+    try{DATA[sec.id]=await getJSON('data/'+sec.id+'.json',n=>{const l=$('#sload'); if(l) l.textContent='Loading '+sec.name+'… '+kb(n);});}
+    catch{const l=$('#sload'); if(l) l.textContent='This section could not load. Reload the page to try again.'; return;}
+  }
+  if(S.view!==sec.id) return;
+  renderCtl(); renderList();
+}
+function renderCtl(){
+  const sec=cur();
+  $('#ctl').innerHTML=`<div class="ctl">
+    <div class="seg" role="group" aria-label="Show">${FILTERS.map(([k,n])=>`<button type="button" data-flt="${k}" aria-pressed="${S.flt===k}">${n} <span></span></button>`).join('')}</div>
+    <div class="row2">
+      <div class="langs" role="group" aria-label="Languages shown">${LANGS.map(l=>`<button type="button" data-lang="${l.k}" aria-pressed="${!!langs[l.k]}">${l.n}</button>`).join('')}</div>
+      ${sec.subs.length>1?`<select id="subsel" aria-label="Group"><option value="">All groups</option>${sec.subs.map(s=>`<option value="${esc(s)}"${S.sub===s?' selected':''}>${esc(s)}</option>`).join('')}</select>`:''}
+      <input id="q" type="search" placeholder="Search this section" aria-label="Search this section" value="${esc(S.q)}">
+    </div>
+    <div class="dbline" id="dbline">${esc(modeText())}</div>
+  </div>`;
+}
+function textOf(it){
+  if(!it._t) it._t=[it.t,it.id,it.m||'',...it.f.flatMap(f=>typeof f.v==='object'?Object.values(f.v):[f.v])].join(' ').toLowerCase();
+  return it._t;
+}
+function shown(){
+  const sec=cur(),q=S.q.trim().toLowerCase();
+  return DATA[sec.id].filter(it=>(!S.sub||it.sub===S.sub)&&(!q||textOf(it).includes(q)));
+}
+function updateCounts(){
+  const sec=cur(); if(!sec||!DATA[sec.id]) return;
+  const base=shown(),fc={all:base.length,todo:0,ok:0,fix:0,note:0};
+  for(const it of base) fc[eff(sec.id,it)]++;
+  document.querySelectorAll('[data-flt]').forEach(b=>{b.querySelector('span').textContent=num(fc[b.dataset.flt]); b.setAttribute('aria-pressed',S.flt===b.dataset.flt);});
+  const c=counts(sec),done=c.ok+c.fix+c.note,sc=$('#scount');
+  if(sc) sc.textContent=`${num(done)} of ${num(sec.n)} checked`;
+}
+function renderList(){
+  const sec=cur(); if(!sec||!DATA[sec.id]) return;
+  const items=shown().filter(it=>S.flt==='all'||eff(sec.id,it)===S.flt);
+  const pages=Math.max(1,Math.ceil(items.length/PER)); if(S.pg>=pages) S.pg=pages-1; if(S.pg<0) S.pg=0;
+  const part=items.slice(S.pg*PER,(S.pg+1)*PER);
+  $('#list').innerHTML=part.length?part.map(it=>card(sec,it)).join(''):`<p class="empty">${S.flt==='todo'?'Nothing left to check here.':'Nothing here.'}</p>`;
+  $('#pager').innerHTML=pages>1?`<button type="button" data-pg="-1"${S.pg?'':' disabled'}>Previous</button><span>Page ${S.pg+1} of ${pages}</span><button type="button" data-pg="1"${S.pg<pages-1?'':' disabled'}>Next</button>`:'';
+  updateCounts();
+}
+
+/* ---------- one item ---------- */
+const chipBy=(s,r)=>s!=='todo'&&s!=='changed'&&r&&r.by?' · '+r.by:'';
+function card(sec,it){
+  const [s,r]=stOf(sec.id,it),d=S.drafts[it.id],live=s!=='changed'?r:null;
+  const chip={todo:'',changed:'Changed since you checked it',ok:r&&r.applied?'Fixed in the app':'Correct',fix:'Edited',note:'Note'}[s]+(chipBy(s,r));
+  const fields=it.f.map(f=>fieldHTML(it,f,live,d)).join('');
+  let note='';
+  if(d) note=`<label class="noteed">Note (optional)<textarea id="n_${safe(it.id)}" data-k="__note" rows="2">${esc(d.__note??(live&&live.n)??'')}</textarea></label>`;
+  else if(live&&live.n) note=`<p class="noted"><b>Note:</b> ${esc(live.n)}</p>`;
+  let acts;
+  if(d) acts=`<button type="button" class="btn pri" data-act="save">Save</button><button type="button" class="btn" data-act="cancel">Cancel</button>`;
+  else if(s==='ok') acts=`<button type="button" class="btn ok on" data-act="ok" aria-pressed="true">✓ Correct</button><button type="button" class="btn" data-act="edit">Edit</button>`;
+  else if(s==='fix'||s==='note') acts=`<button type="button" class="btn" data-act="edit">Edit</button><button type="button" class="btn" data-act="undo">Remove changes</button>`;
+  else acts=`<button type="button" class="btn ok" data-act="ok" aria-pressed="false">Correct</button><button type="button" class="btn" data-act="edit">Edit</button>`;
+  return `<article class="card" data-id="${esc(it.id)}"><header><h3>${esc(it.t)}</h3>${it.m?`<span class="meta">${esc(it.m)}</span>`:''}${chip?`<span class="chip c-${s}">${chip}</span>`:''}</header>${s==='changed'&&r&&(r.e||r.n)?'<p class="warn">You edited this, then the text was changed. Please check it again.</p>':''}${fields}${note}<div class="acts">${acts}</div></article>`;
+}
+function fieldHTML(it,f,r,d){
+  const l4=typeof f.v==='object';
+  const rows=l4
+    ?LANGS.filter(l=>langs[l.k]&&f.v[l.k]!=null).map(l=>valHTML(it,f,f.k+'|'+l.k,f.v[l.k],l.s,l.d,l.k,r,d)).join('')
+    :valHTML(it,f,f.k,f.v,'',f.d==='ar'?'rtl':'auto',f.d==='ar'?'ar':'',r,d);
+  if(!rows) return '';
+  return `<div class="fld${f.ro?' ro':''}"><div class="fl">${esc(f.l)}${f.ro?' <span>· from the source, not for editing</span>':''}${f.ph&&d?' <span>· keep words in {curly brackets} as they are</span>':''}</div>${rows}</div>`;
+}
+function valHTML(it,f,key,orig,tag,dir,lang,r,d){
+  const ed=r&&r.e&&r.e[key],tg=tag?`<span class="tag">${tag}</span>`:'',la=lang?` lang="${lang}"`:'';
+  if(d&&!f.ro){
+    const v=d[key]??(ed?ed.n:orig);
+    const rows=Math.min(14,Math.max(1,Math.ceil(v.length/(dir==='rtl'?55:70))+(v.match(/\n/g)||[]).length));
+    return `<div class="ln">${tg}<textarea id="e_${safe(it.id)}_${safe(key)}" data-k="${esc(key)}" dir="${dir}"${la} rows="${rows}" aria-label="${esc(f.l+(tag?' '+tag:''))}">${esc(v)}</textarea></div>`;
+  }
+  if(ed) return `<div class="ln">${tg}<div><p class="new" dir="${dir}"${la}>${esc(ed.n)}</p><p class="was" dir="${dir}"${la}>${esc(ed.o)}</p></div></div>`;
+  return `<div class="ln">${tg}<p dir="${dir}"${la}>${esc(orig)}</p></div>`;
+}
+const findCard=id=>document.querySelector('.card[data-id="'+CSS.escape(id)+'"]');
+function patch(id){
+  const el=findCard(id),sec=cur(); if(!el||!sec) return;
+  const it=DATA[sec.id].find(x=>x.id===id); if(!it) return;
+  el.outerHTML=card(sec,it);
+}
+function changed(secId,ids){
+  if(!pend.has(secId)) pend.set(secId,new Set());
+  ids.forEach(i=>pend.get(secId).add(i));
+  if(!raf) raf=requestAnimationFrame(flush);
+}
+function flush(){
+  raf=0; const p=new Map(pend); pend.clear();
+  if(!IX) return;
+  if(!S.view){renderOverview(); return;}
+  const ids=p.get(S.view);
+  if(ids&&DATA[S.view]){ids.forEach(id=>{if(!S.drafts[id]) patch(id);}); updateCounts();}
+}
+function fieldOf(it,key){const fk=key.split('|')[0]; return it.f.find(x=>x.k===fk);}
+function origOf(it,key){
+  const l=key.split('|')[1],f=fieldOf(it,key);
+  return f?(l?f.v[l]:f.v):'';
+}
+function doAct(act,id,el){
+  const sec=cur(),it=sec&&DATA[sec.id].find(x=>x.id===id); if(!it) return;
+  const [s,r]=stOf(sec.id,it);
+  if(act==='edit'){S.drafts[id]={}; patch(id); const t=findCard(id); t&&t.querySelector('textarea')&&t.querySelector('textarea').focus(); return;}
+  if(act==='cancel'){delete S.drafts[id]; patch(id); return;}
+  const at=new Date().toISOString();
+  if(act==='ok'){write(sec.id,id,s==='ok'?null:{s:'ok',h:it.h,at}); return;}
+  if(act==='undo'){write(sec.id,id,null); return;}
+  if(act==='save'){
+    const e={}; let note='';
+    el.querySelectorAll('textarea[data-k]').forEach(t=>{
+      const k=t.dataset.k,v=t.value.trim();
+      if(k==='__note'){note=v; return;}
+      const o=String(origOf(it,k)),f=fieldOf(it,k);
+      if(v&&v!==o.trim()) e[k]={o,n:v,l:f?f.l:k};
+    });
+    if(r&&s!=='changed'&&r.e) for(const k in r.e) if(!el.querySelector('textarea[data-k="'+CSS.escape(k)+'"]')) e[k]=r.e[k];
+    delete S.drafts[id];
+    const has=Object.keys(e).length>0;
+    if(has||note) write(sec.id,id,{s:has?'fix':'note',h:it.h,e,n:note,t:it.t,sn:sec.name,at});
+    else if(s==='fix'||s==='note'||s==='changed') write(sec.id,id,null);
+    else patch(id);
+  }
+}
+/* ---------- copy all changes ---------- */
+function sendText(){
+  const day=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const lines=[]; let nEdit=0,nNote=0,nOk=0;
+  for(const sec of IX.sections){
+    for(const [id,r] of Object.entries(SRV[sec.id]||{})){
+      if(r.s==='ok'){ if(sec.h[id]===r.h) nOk++; continue; }
+      if(r.s!=='fix'&&r.s!=='note') continue;
+      const head=`${r.sn||sec.name} › ${r.t||id}`,by=r.by?`\nBy: ${r.by}`:'';
+      for(const [k,v] of Object.entries(r.e||{})){
+        const [fk,lg]=k.split('|');
+        lines.push(`${head} › ${v.l||fk}${lg?' ('+(LN[lg]||lg)+')':''}\nWas: ${v.o}\nNow: ${v.n}${by}\n[${sec.id}:${id}:${k}]`); nEdit++;
+      }
+      if(r.n){lines.push(`${head}\nNote: ${r.n}${by}\n[${sec.id}:${id}]`); nNote++;}
+    }
+  }
+  if(!lines.length&&!nOk) return 'No changes yet.';
+  let s=`App text changes, ${day}\n${nEdit} edited, ${nNote} note${nNote===1?'':'s'}, ${nOk} marked correct\n`;
+  lines.forEach((l,i)=>{s+=`\n${i+1}) ${l}\n`;});
+  return s;
+}
+function openCopy(){$('#out').value=sendText(); $('#cpmsg').textContent=''; $('#dlg').hidden=false; $('#docopy').focus();}
+function closeCopy(){$('#dlg').hidden=true; const b=$('#copy'); b&&b.focus();}
+$('#docopy').addEventListener('click',()=>{
+  const t=$('#out');
+  const ok=()=>{$('#cpmsg').textContent='Copied.';};
+  const fallback=()=>{t.focus(); t.select(); $('#cpmsg').textContent='The text is selected: copy it with your phone’s Copy button, or Ctrl+C / Cmd+C.';};
+  try{navigator.clipboard.writeText(t.value).then(ok,fallback);}catch{fallback();}
+});
+$('#dlgx').addEventListener('click',closeCopy);
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg') closeCopy();});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').hidden) closeCopy();});
+
+/* ---------- events ---------- */
+$('#main').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.id==='copy'){openCopy(); return;}
+  if(b.dataset.flt){S.flt=b.dataset.flt; S.pg=0; renderList(); return;}
+  if(b.dataset.lang){
+    const k=b.dataset.lang;
+    if(langs[k]&&LANGS.filter(l=>langs[l.k]).length===1) return;
+    langs[k]=langs[k]?0:1; store.set('rv.langs',langs); b.setAttribute('aria-pressed',!!langs[k]); renderList(); return;
+  }
+  if(b.dataset.pg){S.pg+=Number(b.dataset.pg); renderList(); const c=$('#ctl'); c&&c.scrollIntoView({block:'start'}); return;}
+  const act=b.dataset.act;
+  if(act){const c=b.closest('.card'); if(c) doAct(act,c.dataset.id,c);}
+});
+$('#main').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='q'){clearTimeout(qt); qt=setTimeout(()=>{S.q=t.value; S.pg=0; renderList();},220); return;}
+  if(t.dataset&&t.dataset.k){const c=t.closest('.card'); if(c){(S.drafts[c.dataset.id]=S.drafts[c.dataset.id]||{})[t.dataset.k]=t.value;}}
+});
+$('#main').addEventListener('change',e=>{if(e.target.id==='subsel'){S.sub=e.target.value; S.pg=0; renderList();}});
+
+start();
+}
+</script>
+</body>
+</html>
