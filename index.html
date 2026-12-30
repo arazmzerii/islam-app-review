@@ -42,7 +42,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 #lock label{display:block;font-weight:600;margin-bottom:6px}
 #lock input{width:100%;min-height:48px;font-size:18px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-bottom:14px}
 #lock .btn{width:100%;font-size:16px}
-#lock .opt{font-weight:400;color:var(--mut)}
 #pwerr{color:var(--red)!important;margin:12px 0 0!important}
 /* overview */
 .top{padding-block:clamp(28px,5vw,56px)}
@@ -137,8 +136,6 @@ textarea{width:100%;font-size:16px;border:1px solid var(--line);border-radius:10
     <p>The app's texts in English, Arabic, Sorani and Badini, for checking.</p>
     <label for="pw">Password</label>
     <input id="pw" type="password" autocomplete="current-password" enterkeyhint="go">
-    <label for="nm">Your name <span class="opt">(optional)</span></label>
-    <input id="nm" type="text" autocomplete="name" maxlength="60" enterkeyhint="go">
     <button class="btn pri" type="submit">Open</button>
     <p id="pwerr" hidden>That password is not right. Try again.</p>
   </form>
@@ -182,7 +179,6 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return 
 const S={view:'',pg:0,flt:'all',sub:'',q:'',drafts:{}};
 let langs={en:1,ar:1,ckb:1,kmr:1};
 let IX=null,FS=null,db=null,COL='',state='wait',msg='',slow=false,pending=false,offline=false,everLive=false,booted=false,first=true,qt=0,raf=0;
-let who=store.get('rv1.name')||'';
 const DATA={},SRV={},PARTS={},QW=[],pend=new Map();
 const R=()=>SRV;
 
@@ -190,13 +186,12 @@ const R=()=>SRV;
 function start(){
   const saved=store.get('rv.langs'); if(saved&&LANGS.some(l=>saved[l.k])) langs=saved;
   let k=null; try{k=sessionStorage.getItem('rv.k')}catch{}
-  if(k) unlock(k); else {$('#lock').hidden=false; $('#nm').value=who; setTimeout(()=>$('#pw').focus(),60);}
+  if(k) unlock(k); else {$('#lock').hidden=false; setTimeout(()=>$('#pw').focus(),60);}
 }
 $('#lockf').addEventListener('submit',e=>{
   e.preventDefault();
   const v=$('#pw').value.replace(/\s+/g,'').toUpperCase();
   if(cyrb53(v,7)!==PASS){$('#pwerr').hidden=false; $('#pw').select(); return;}
-  who=$('#nm').value.trim().slice(0,60); store.set('rv1.name',who);
   const k=keyOf(v); try{sessionStorage.setItem('rv.k',k)}catch{}
   $('#pw').value=''; unlock(k);
 });
@@ -252,7 +247,6 @@ async function connect(){
   },e=>{state='off'; msg='Could not read the saved checks ('+(e&&e.code||'error')+'). Reload the page.'; paintLine();});
 }
 function write(secId,id,data){
-  if(data&&who) data.by=who;
   const T=SRV[secId]=SRV[secId]||{};
   if(data) T[id]=data; else delete T[id];
   changed(secId,[id]);
@@ -376,10 +370,9 @@ function renderList(){
 }
 
 /* ---------- one item ---------- */
-const chipBy=(s,r)=>s!=='todo'&&s!=='changed'&&r&&r.by?' · '+r.by:'';
 function card(sec,it){
   const [s,r]=stOf(sec.id,it),d=S.drafts[it.id],live=s!=='changed'?r:null;
-  const chip={todo:'',changed:'Changed since you checked it',ok:r&&r.applied?'Fixed in the app':'Correct',fix:'Edited',note:'Note'}[s]+(chipBy(s,r));
+  const chip={todo:'',changed:'Changed since you checked it',ok:r&&r.applied?'Fixed in the app':'Correct',fix:'Edited',note:'Note'}[s];
   const fields=it.f.map(f=>fieldHTML(it,f,live,d)).join('');
   let note='';
   if(d) note=`<label class="noteed">Note (optional)<textarea id="n_${safe(it.id)}" data-k="__note" rows="2">${esc(d.__note??(live&&live.n)??'')}</textarea></label>`;
